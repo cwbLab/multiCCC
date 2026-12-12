@@ -11,7 +11,7 @@ scoreLR(
   celltype,
   LR.species = "human",
   LR.source = "Consensus",
-  LR.method = "SingleCellSignalR",
+  LR.method = "CCI",
   min.cell = 4,
   min.exp = 0.1,
   min.prob = 0.3,
@@ -35,13 +35,13 @@ Recommended input: a library-size-normalized data matrix in which the total libr
 
 \item{LR.source}{Two options:
 
-(1) Ligand–receptor resource (with CCI or Consensus recommended). Available options include: CCI, Consensus, Baccin2019, CellCall, CellChatDB, Cellinker, CellPhoneDB, CellTalkDB, connectomeDB2020, EMBRACE, Guide2Pharma, HPMR, ICELLNET, iTALK, Kirouac2010, LRdb, Ramilowski2015, OmniPath, and MouseConsensus.
+(1) Ligand–receptor resource (with CCI or Consensus recommended). Available options include: Consensus, CCI (compareCCI), Baccin2019, CellCall, CellChatDB, Cellinker, CellPhoneDB, CellTalkDB, connectomeDB2020, EMBRACE, Guide2Pharma, HPMR, ICELLNET, iTALK, Kirouac2010, LRdb, Ramilowski2015, OmniPath, and MouseConsensus.
 
 For mouse, only the CCI and MouseConsensus options are available.
 
 (2) A data.frame object can be provided, in which the first column contains ligand gene names and the second column contains receptor gene names.}
 
-\item{LR.method}{Method for calculating LR score. Available options include: SingleCellSignalR, CCI, connectome, iTALK, NATMI, CytoTalk, cellchat, and cellphoneDB.}
+\item{LR.method}{Method for calculating LR score. Available options include: CCI (compareCCI), SingleCellSignalR, connectome, iTALK, NATMI, CytoTalk, cellchat, and cellphoneDB.}
 
 \item{min.cell}{The minimum number of cells expressing the ligand or receptor.}
 

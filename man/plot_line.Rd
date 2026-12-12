@@ -64,7 +64,7 @@ filter.glm <- filterCCC(ccc.glm )
 filter.time <- filterCCC(ccc.time)
 
 #4.plot_line
-CCC.ID <- 'cell2_cell3.CALR_ITGAV'
+CCC.ID <- 'cell3_cell2.THBS1_CD47'
 plot_line( res = filter.glm$glm.res,
            CCC.ID = CCC.ID , p.adj = F )
 

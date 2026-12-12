@@ -22,10 +22,10 @@ Recommended input:
 	data( "CCC.test.data" )
 	
 	LRscore <- scoreLR( exp = t( CCC.test.data$exp ) ,
-						meta.data = CCC.test.data$meta ,
-						LR.species = 'human' ,
-						sample = 'orig.ident' ,
-						celltype = 'celltype' )
+					  meta.data = CCC.test.data$meta ,
+					  LR.species = 'human' ,
+					  sample = 'orig.ident' ,
+					  celltype = 'celltype' )
 
 ### 2. Assess the relationship between cell–cell communication events and phenotypes
 Note: The multiCCC function supports the simultaneous use of the binary.params, anova.column, glm.column, and time.course.params parameters, and analyses will be performed automatically for each application scenario.
@@ -58,14 +58,14 @@ Note: The filterCCC function simultaneously applies filtering to all analysis re
 
 ### 4. Visualize
 
-#### 4.1. Circos plot
+#### 4.1 Circos plot
 	plot_circos( res = filter.binary$binary.res , p.threshold = 1 ,LR =T  )
 
 <p align="center">
   <img width="200"  src="https://github.com/cwbLab/multiCCC/blob/main/data/test_circos.png">
 </p>
 
-#### 4.2. Heatmap plot
+#### 4.2 Heatmap plot
 	plot_heatmap_cell( res = filter.binary$binary.res , 
 					   max.group = "O" , merge = F ,trend = "Up",
 					   p.threshold = 1 ,x.title = 8, y.title = 8 )
@@ -86,7 +86,7 @@ Note: The filterCCC function simultaneously applies filtering to all analysis re
 </p>
 
 
-#### 4.3. Network plot
+#### 4.3 Network plot
 	plot_network( res = filter.binary$binary.res , p.threshold = 1 , merge = F ,
 				  node.fill = "#FFFF3E",link.color = c("#E61A33", "#1AB2FF"),
 				  link.alpha = 0.5 )
@@ -94,7 +94,7 @@ Note: The filterCCC function simultaneously applies filtering to all analysis re
   <img width="400"  src="https://github.com/cwbLab/multiCCC/blob/main/data/test_network.png">
 </p>
 
-#### 4.4. Dot plot
+#### 4.4 Dot plot
 	plot_dot( res = filter.anova$anova.res ,
           threshold =  1 ,strip.text = 12 ,dot.max = 7 , legend.position = "right",
           x.text = 12,y.text = 12 )
@@ -102,14 +102,49 @@ Note: The filterCCC function simultaneously applies filtering to all analysis re
   <img width="500"  src="https://github.com/cwbLab/multiCCC/blob/main/data/test_dot.png">
 </p>
 
-#### 4.5. Line plot
+#### 4.5 Line plot
 	ccc.glm <- multiCCC( data = LRscore , glm.column = 'time' )
 	filter.glm <- filterCCC(ccc.glm ,ligand.filter = NULL,receptor.filter = NULL )
 	plot_line( res = filter.glm$glm.res,
-			   CCC.ID = "cell1_cell3.ADAM15_ITGAV" , p.adj = F )
+			   CCC.ID = "cell3_cell2.THBS1_CD47" , p.adj = F )
 <p align="center">
   <img width="200"  src="https://github.com/cwbLab/multiCCC/blob/main/data/test_line.png">
 </p>
+
+#### 4.6 Rank plot
+	plot_rank(res = filter.binary$binary.res, padj.threshold = 1 )
+<p align="center">
+  <img width="200"  src="https://github.com/cwbLab/multiCCC/blob/main/data/test_rank.png">
+</p>
+
+
+## Comparison of Computational Efficiency
+
+The computationally intensive step was the initial evaluation of cell–cell communication (CCC) strength using the `scoreLR` function. We evaluated the runtime and peak memory usage of eight algorithms across two datasets.
+
+All benchmarks were performed on a server equipped with DDR5 5600 MHz memory and two AMD EPYC 9224 CPUs (base clock speed: 2.5 GHz). All methods were configured to use 30 threads. Runtime and peak memory usage were measured using the `time -v` command on Ubuntu, with each algorithm benchmarked 10 times.
+
+Overall, **CCI (compareCCI) achieved the shortest runtime, whereas CellPhoneDB required the longest runtime.** No substantial differences in peak memory usage were observed among the methods. These results are provided for reference only, as computational performance may vary depending on hardware and software configurations.
+
+Detailed evaluation results are presented below:
+
+(1) Dataset 1
+
+Total number of cells: ~120,000
+
+Number of samples: 20
+
+Number of cell types: 10
+
+(2) Dataset 2
+
+Total number of cells: ~250,000
+
+Number of samples: 64
+
+Number of cell types: 10
+
+
 
 ## Contact
 For any technical questions, please contact Wenbo Chen (wenbo_chen@bjmu.edu.cn).

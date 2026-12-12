@@ -52,6 +52,12 @@ do_network <- function(res, data.used = 'filtered.result',fill = 'p.adj', thresh
   colnames( plot_data )[4] <- 'LR.score'
   plot_data$Group2 <- str_remove( plot_data$Group , '^mean.'   )
   
+  if( !is.null( max.group ) ){
+    if(  !max.group %in% plot_data$Group2 ){
+      stop(simpleError( 'No data were retained. Please adjust the filtering thresholds or the max.group parameter.' )  )
+    }
+  }
+  
   #stat
   ids <- unique( plot_data$CCC.ID  )
   plot_data <- lapply(ids, function(x){
