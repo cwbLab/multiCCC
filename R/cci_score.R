@@ -1,4 +1,4 @@
-cci_lrscore <- function( exp , meta.data , sample , celltype , LR.ref, lr.database , detect_exp ,threads ){
+cci_lrscore <- function( exp , meta.data , sample , celltype , LR.ref, lr.database , detect_exp ,threads, pb = T ){
   
   suppressMessages({library(data.table)})
   #
@@ -54,22 +54,56 @@ cci_lrscore <- function( exp , meta.data , sample , celltype , LR.ref, lr.databa
   gcol_l <- match(ag$ligand,   colnames(mean_mat))
   gcol_r <- match(ag$receptor, colnames(mean_mat))
   
-  for (sam in samples){
-    ok <- paste(sam, ag$source, ag$ligand,   sep = "|") %chin% keyY &
-      paste(sam, ag$target, ag$receptor, sep = "|") %chin% keyY
-    
-    row_l <- match(paste(sam, ag$source, sep = "|"), rownames(mean_mat))
-    row_r <- match(paste(sam, ag$target, sep = "|"), rownames(mean_mat))
-    
-    C_ligand   <- mean_mat[cbind(row_l, gcol_l)]
-    C_receptor <- mean_mat[cbind(row_r, gcol_r)]
-    
-    C_score <- C_ligand * C_receptor / (C_ligand + C_receptor)
-    C_score[!ok] <- 0
+  if( pb ){
     #
-    C_score[is.nan(C_score)] <- 0
+    mypb <- pbmcapply::progressBar(min = 0 , max = length(samples) , initial = 0, style = "ETA"  )
     
-    set(res, j = sam, value = C_score)
+    for ( i in 1:length(samples) ){
+      utils::setTxtProgressBar(mypb, i )
+      
+      #
+      sam = samples[i]
+      
+      ok <- paste(sam, ag$source, ag$ligand,   sep = "|") %chin% keyY &
+        paste(sam, ag$target, ag$receptor, sep = "|") %chin% keyY
+      
+      row_l <- match(paste(sam, ag$source, sep = "|"), rownames(mean_mat))
+      row_r <- match(paste(sam, ag$target, sep = "|"), rownames(mean_mat))
+      
+      C_ligand   <- mean_mat[cbind(row_l, gcol_l)]
+      C_receptor <- mean_mat[cbind(row_r, gcol_r)]
+      
+      C_score <- C_ligand * C_receptor / (C_ligand + C_receptor)
+      C_score[!ok] <- 0
+      
+      #
+      C_score[is.nan(C_score)] <- 0
+      
+      set(res, j = sam, value = C_score)
+      #
+    }
+    base::close(mypb)
+    #
+  }else{
+    #
+    for (sam in samples){
+      ok <- paste(sam, ag$source, ag$ligand,   sep = "|") %chin% keyY &
+        paste(sam, ag$target, ag$receptor, sep = "|") %chin% keyY
+      
+      row_l <- match(paste(sam, ag$source, sep = "|"), rownames(mean_mat))
+      row_r <- match(paste(sam, ag$target, sep = "|"), rownames(mean_mat))
+      
+      C_ligand   <- mean_mat[cbind(row_l, gcol_l)]
+      C_receptor <- mean_mat[cbind(row_r, gcol_r)]
+      
+      C_score <- C_ligand * C_receptor / (C_ligand + C_receptor)
+      C_score[!ok] <- 0
+      #
+      C_score[is.nan(C_score)] <- 0
+      
+      set(res, j = sam, value = C_score)
+    }
+    #
   }
   score <- res[ , -1 ] %>% setDF()
   

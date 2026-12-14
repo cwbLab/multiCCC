@@ -5,8 +5,10 @@
   <img width="500"  src="https://github.com/cwbLab/multiCCC/blob/main/data/pipeline.png">
 </p>
 
+
 ## Install
     devtools::install_github("cwbLab/multiCCC")
+
 
 ## Quick Start
 `multiCCC` currently supports scRNA-seq data from both human and mouse. 
@@ -118,13 +120,12 @@ Note: The filterCCC function simultaneously applies filtering to all analysis re
 </p>
 
 
+
 ## Comparison of Computational Efficiency
 
 The computationally intensive step was the initial evaluation of cell–cell communication (CCC) strength using the `scoreLR` function. We evaluated the runtime and peak memory usage of eight algorithms across two datasets.
 
 All benchmarks were performed on a server equipped with DDR5 5600 MHz memory and two AMD EPYC 9224 CPUs (base clock speed: 2.5 GHz). All methods were configured to use 30 threads. Runtime and peak memory usage were measured using the `time -v` command on Ubuntu, with each algorithm benchmarked 10 times.
-
-Overall, **CCI (compareCCI) achieved the shortest runtime, whereas CellPhoneDB required the longest runtime.** No substantial differences in peak memory usage were observed among the methods. These results are provided for reference only, as computational performance may vary depending on hardware and software configurations.
 
 Detailed evaluation results are presented below:
 
@@ -136,6 +137,22 @@ Number of samples: 20
 
 Number of cell types: 10
 
+|Method            | Mean Runtime (Minute)| Mean Peak Memory (MB)|
+|:-----------------|---------------------:|---------------------:|
+|CCI               |              1.880633|              42.04570|
+|cellchat          |              5.737300|              42.25234|
+|SingleCellSignalR |              7.843617|              42.38398|
+|CytoTalk          |              8.109850|              42.21719|
+|NATMI             |              8.552267|              41.86094|
+|connectome        |              8.622767|              42.10234|
+|iTALK             |              9.259400|              41.79258|
+|cellphoneDB       |             54.308617|              41.83945|
+
+<p align="center">
+  <img width="200"  src="https://github.com/cwbLab/multiCCC/blob/main/data/test_method.dataset1.png">
+</p>
+
+
 (2) Dataset 2
 
 Total number of cells: ~250,000
@@ -143,6 +160,14 @@ Total number of cells: ~250,000
 Number of samples: 64
 
 Number of cell types: 10
+
+
+<p align="center">
+  <img width="200"  src="https://github.com/cwbLab/multiCCC/blob/main/data/test_method.dataset2.png">
+</p>
+
+
+Overall, **CCI (compareCCI) achieved the shortest runtime, whereas CellPhoneDB required the longest runtime.** No substantial differences in peak memory usage were observed among the methods. These results are provided for reference only, as computational performance may vary depending on hardware and software configurations.
 
 
 

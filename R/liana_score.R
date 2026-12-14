@@ -1,5 +1,5 @@
 liana_lrscore <- function( exp,meta.data,sample,celltype, lr.database ,LR.species,LR.method,LR.ref,
-                           min.cell  , min.prob , threads , liana_threads = NULL  ){
+                            min.cell  , min.prob , threads , liana_threads = NULL, pb = T  ){
   #
   if( is.null(threads) ){  liana_threads <- parallel::detectCores()-1  }else{  liana_threads <- threads  }
   #
@@ -48,9 +48,11 @@ liana_lrscore <- function( exp,meta.data,sample,celltype, lr.database ,LR.specie
   all_group$lr <- paste( all_group$ligand, all_group$receptor , sep = '_'  )
   all_group$CCC.ID <- paste( all_group$st , all_group$lr , sep = '.' )
   #
-  LRscore <- lapply(samples, function(x){
+  LRscore <- w.pblapply(samples, function(x){
     sce_sub <- sce[, meta.data[[sample]] == x ]
     
+    myres <- rep(  0 , length( all_group$CCC.ID   ) )
+    names(myres) <- all_group$CCC.ID
     
     ###1.SingleCellSignalR
     if (  LR.method == 'SingleCellSignalR'   ){
@@ -65,7 +67,7 @@ liana_lrscore <- function( exp,meta.data,sample,celltype, lr.database ,LR.specie
                                             expr_prop = min.prob,
                                             assay = 'logcounts',
                                             assay.type= 'logcounts',
-                                            parallelize =T,  workers = liana_threads
+                                            parallelize =T,  workers = liana_threads, verbose = F
             )
           )
         )
@@ -81,12 +83,12 @@ liana_lrscore <- function( exp,meta.data,sample,celltype, lr.database ,LR.specie
       liana_res$lr <- paste( liana_res$ligand, liana_res$receptor , sep = '_'  )
       liana_res$CCC.ID <- paste( liana_res$st , liana_res$lr , sep = '.' )
       #
-      myres <- wb.smc( all_group$CCC.ID , function(x){
-        op = 0
-        if(  x %in% liana_res$CCC.ID ){ op = liana_res$LRscore[ which( liana_res$CCC.ID == x )  ]   }
-        return( op )
-      }, mc.cores = threads  ,pb = F ) %>% unlist() %>% as.numeric()
+      raw_score <- as.numeric( liana_res$LRscore)
+      names(raw_score) <- liana_res$CCC.ID
       
+      idx <- intersect(names(myres), names(raw_score) )
+      myres[idx] <- as.numeric( raw_score[idx] )
+      names( myres ) <- NULL
     }
     
     
@@ -103,7 +105,7 @@ liana_lrscore <- function( exp,meta.data,sample,celltype, lr.database ,LR.specie
                                             expr_prop = min.prob,
                                             assay = 'logcounts',
                                             assay.type= 'logcounts',
-                                            parallelize =T,  workers = liana_threads
+                                            parallelize =T,  workers = liana_threads,verbose = F
             )
           )
         )
@@ -119,12 +121,12 @@ liana_lrscore <- function( exp,meta.data,sample,celltype, lr.database ,LR.specie
       liana_res$lr <- paste( liana_res$ligand, liana_res$receptor , sep = '_'  )
       liana_res$CCC.ID <- paste( liana_res$st , liana_res$lr , sep = '.' )
       #
-      myres <- wb.smc( all_group$CCC.ID , function(x){
-        op = 0
-        if(  x %in% liana_res$CCC.ID ){ op = liana_res$weight_sc[ which( liana_res$CCC.ID == x )  ]   }
-        return( op )
-      }, mc.cores = threads  ,pb = F  ) %>% unlist() %>% as.numeric()
+      raw_score <- as.numeric( liana_res$weight_sc )
+      names(raw_score) <- liana_res$CCC.ID
       
+      idx <- intersect(names(myres), names(raw_score) )
+      myres[idx] <- as.numeric( raw_score[idx] )
+      names( myres ) <- NULL
     }
     
     
@@ -141,7 +143,7 @@ liana_lrscore <- function( exp,meta.data,sample,celltype, lr.database ,LR.specie
                                             expr_prop = min.prob,
                                             assay = 'logcounts',
                                             assay.type= 'logcounts',
-                                            parallelize =T,  workers = liana_threads
+                                            parallelize =T,  workers = liana_threads, verbose = F
             )
           )
         )
@@ -157,12 +159,12 @@ liana_lrscore <- function( exp,meta.data,sample,celltype, lr.database ,LR.specie
       liana_res$lr <- paste( liana_res$ligand, liana_res$receptor , sep = '_'  )
       liana_res$CCC.ID <- paste( liana_res$st , liana_res$lr , sep = '.' )
       #
-      myres <- wb.smc(all_group$CCC.ID , function(x){
-        op = 0
-        if(  x %in% liana_res$CCC.ID ){ op = liana_res$logfc_comb[ which( liana_res$CCC.ID == x )  ]   }
-        return( op )
-      }, mc.cores = threads  ,pb = F  ) %>% unlist() %>% as.numeric()
+      raw_score <- as.numeric( liana_res$logfc_comb )
+      names(raw_score) <- liana_res$CCC.ID
       
+      idx <- intersect(names(myres), names(raw_score) )
+      myres[idx] <- as.numeric( raw_score[idx] )
+      names( myres ) <- NULL
     }
     
     
@@ -179,7 +181,7 @@ liana_lrscore <- function( exp,meta.data,sample,celltype, lr.database ,LR.specie
                                             expr_prop = min.prob,
                                             assay = 'logcounts',
                                             assay.type= 'logcounts',
-                                            parallelize =T,  workers = liana_threads
+                                            parallelize =T,  workers = liana_threads , verbose = F
             )
           )
         )
@@ -194,12 +196,14 @@ liana_lrscore <- function( exp,meta.data,sample,celltype, lr.database ,LR.specie
       liana_res$st <- paste( liana_res$source, liana_res$target , sep = '_'  )
       liana_res$lr <- paste( liana_res$ligand, liana_res$receptor , sep = '_'  )
       liana_res$CCC.ID <- paste( liana_res$st , liana_res$lr , sep = '.' )
+      
       #
-      myres <- wb.smc( all_group$CCC.ID , function(x){
-        op = 0
-        if(  x %in% liana_res$CCC.ID ){ op = liana_res$prod_weight[ which( liana_res$CCC.ID == x )  ]   }
-        return( op )
-      }, mc.cores = threads  ,pb = F  ) %>% unlist() %>% as.numeric()
+      raw_score <- as.numeric( liana_res$prod_weight)
+      names(raw_score) <- liana_res$CCC.ID
+      
+      idx <- intersect(names(myres), names(raw_score) )
+      myres[idx] <- as.numeric( raw_score[idx] )
+      names( myres ) <- NULL
       
     }
     
@@ -217,7 +221,7 @@ liana_lrscore <- function( exp,meta.data,sample,celltype, lr.database ,LR.specie
                                             expr_prop = min.prob,
                                             assay = 'logcounts',
                                             assay.type= 'logcounts',
-                                            parallelize = T,  workers = liana_threads
+                                            parallelize = T,  workers = liana_threads, verbose = F
             )
           )
         )
@@ -232,13 +236,14 @@ liana_lrscore <- function( exp,meta.data,sample,celltype, lr.database ,LR.specie
       liana_res$st <- paste( liana_res$source, liana_res$target , sep = '_'  )
       liana_res$lr <- paste( liana_res$ligand, liana_res$receptor , sep = '_'  )
       liana_res$CCC.ID <- paste( liana_res$st , liana_res$lr , sep = '.' )
-      #
-      myres <- wb.smc( all_group$CCC.ID , function(x){
-        op = 0
-        if(  x %in% liana_res$CCC.ID ){ op = liana_res$crosstalk_score[ which( liana_res$CCC.ID == x )  ]   }
-        return( op )
-      }, mc.cores = threads  ,pb = F  ) %>% unlist() %>% as.numeric()
       
+      #
+      raw_score <- as.numeric( liana_res$crosstalk_score )
+      names(raw_score) <- liana_res$CCC.ID
+      
+      idx <- intersect(names(myres), names(raw_score) )
+      myres[idx] <- as.numeric( raw_score[idx] )
+      names( myres ) <- NULL
     }
     
     
@@ -257,7 +262,7 @@ liana_lrscore <- function( exp,meta.data,sample,celltype, lr.database ,LR.specie
                                             expr_prop = min.prob,
                                             assay = 'logcounts',
                                             assay.type= 'logcounts',
-                                            parallelize = F,  workers = liana_threads,
+                                            parallelize = F,  workers = liana_threads,verbose = F,
                                             cellchat.params = list(  organism = LR.species ,
                                                                      de_thresh = 2 ,
                                                                      nboot = 500 ,
@@ -279,12 +284,14 @@ liana_lrscore <- function( exp,meta.data,sample,celltype, lr.database ,LR.specie
       liana_res$st <- paste( liana_res$source, liana_res$target , sep = '_'  )
       liana_res$lr <- paste( liana_res$ligand, liana_res$receptor , sep = '_'  )
       liana_res$CCC.ID <- paste( liana_res$st , liana_res$lr , sep = '.' )
+      
       #
-      myres <- wb.smc( all_group$CCC.ID , function(x){
-        op = 0
-        if(  x %in% liana_res$CCC.ID ){ op = liana_res$prob[ which( liana_res$CCC.ID == x )  ]   }
-        return( op )
-      }, mc.cores = threads ,pb = F   ) %>% unlist() %>% as.numeric()
+      raw_score <- as.numeric( liana_res$prob )
+      names(raw_score) <- liana_res$CCC.ID
+      
+      idx <- intersect(names(myres), names(raw_score) )
+      myres[idx] <- as.numeric( raw_score[idx] )
+      names( myres ) <- NULL
       
     }
     
@@ -304,7 +311,7 @@ liana_lrscore <- function( exp,meta.data,sample,celltype, lr.database ,LR.specie
                                             expr_prop = min.prob,
                                             assay = 'logcounts',
                                             assay.type= 'logcounts',
-                                            parallelize = F,  workers = liana_threads,
+                                            parallelize = F,  workers = liana_threads, verbose = F,
                                             cellphonedb.params = list(  score_col = 'LRscore' , parallelize = F , verbose = F  )
             )
             #
@@ -321,19 +328,21 @@ liana_lrscore <- function( exp,meta.data,sample,celltype, lr.database ,LR.specie
       liana_res$st <- paste( liana_res$source, liana_res$target , sep = '_'  )
       liana_res$lr <- paste( liana_res$ligand, liana_res$receptor , sep = '_'  )
       liana_res$CCC.ID <- paste( liana_res$st , liana_res$lr , sep = '.' )
+      
       #
-      myres <- wb.smc( all_group$CCC.ID , function(x){
-        op = 0
-        if(  x %in% liana_res$CCC.ID ){ op = liana_res$lr.mean[ which( liana_res$CCC.ID == x )  ]   }
-        return( op )
-      }, mc.cores = threads  ,pb = F  ) %>% unlist() %>% as.numeric()
+      raw_score <- as.numeric( liana_res$lr.mean )
+      names(raw_score) <- liana_res$CCC.ID
+      
+      idx <- intersect(names(myres), names(raw_score) )
+      myres[idx] <- as.numeric( raw_score[idx] )
+      names( myres ) <- NULL
       
     }
     
     ############
-    return( myres )
+    return( as.numeric(myres ) )
     
-  } ) %>%  transpose() %>% as.data.table() %>%  transpose() %>%  setDF()
+  } , pb = pb ) %>%  transpose() %>% as.data.table() %>%  transpose() %>%  setDF()
   
   #########################################################
   colnames(LRscore) <- samples
@@ -342,3 +351,5 @@ liana_lrscore <- function( exp,meta.data,sample,celltype, lr.database ,LR.specie
   return(  list( CCC.info = all_group , LRscore = LRscore ,  LR.ref = LR.ref  )  )
   
 }
+
+

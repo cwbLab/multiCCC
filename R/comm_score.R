@@ -523,6 +523,7 @@ sc.metacell.group <- function( object , cluster , group.by ,
 #' @param min.prob The minimum proportion of cells expressing the ligand and receptor.
 #' @param metacell.min.cells Minimum number of cells required for metacell construction. Clusters containing fewer cells than this threshold will not undergo metacell construction and will retain their original values.
 #' @param metacell.max.cells Maximum number of cells allowed in the largest cluster after metacell construction.
+#' @param chunk.size Chunking strategy. Samples are submitted in chunks to avoid out-of-memory errors. An integer specifies the number of samples per chunk. If set to `NULL` (default), chunking is disabled.
 #' @param threads Number of cores used for parallel computation. By default, the maximum computing resources are used.
 #'
 #' @returns A list object.
@@ -541,9 +542,9 @@ sc.metacell.group <- function( object , cluster , group.by ,
 #'
 scoreLR <- function( exp,meta.data,sample,celltype,
                      LR.species = 'human', LR.source = 'Consensus', LR.method = 'CCI',
-                     min.cell = 4, min.exp = 0.1, min.prob = 0.3,
+                     min.cell = 10, min.exp = 0.1, min.prob = 0.3,
                      metacell.min.cells = 20, metacell.max.cells = 100 ,
-                     threads = NULL
+                     chunk.size = NULL , threads = NULL
 ){
   ###
   if( !identical( rownames(exp), rownames(meta.data) ) ){
@@ -557,6 +558,7 @@ scoreLR <- function( exp,meta.data,sample,celltype,
       library(data.table)
       library(stringr)
       library(parallel)
+      library(liana)
       library(Seurat)
       library(SingleCellExperiment)
       library(Matrix)
@@ -628,8 +630,12 @@ scoreLR <- function( exp,meta.data,sample,celltype,
   samples <-  meta.data[[sample]] %>% unique() %>% as.character()
   celltypes <-  meta.data[[celltype]] %>% unique() %>% as.character()
   
+  if( length( samples ) == 1 ){
+    stop( simpleError( paste0( 'Only one sample (sample: ', samples ,') retained after filtering. Adjust filtering criteria to retain at least two samples for downstream analysis. '  ) ) )
+  }
+  
   ###LRscore
-  message( '[ Step 2/2 | ', format(Sys.time(), "%Y-%m-%d %H:%M:%S") , ' ] ','Compute communication strength score (LRscore).'  )
+  message( '[ Step 2/2 | ', format(Sys.time(), "%Y-%m-%d %H:%M:%S") , ' ] ','Compute communication strength score (LRscore). Method: ', LR.method , '.'   )
   all_lrDB <- data.frame( used.DB = c( "Consensus","Baccin2019","CellCall","CellChatDB",
                                        "Cellinker","CellPhoneDB","CellTalkDB","connectomeDB2020",
                                        "EMBRACE","Guide2Pharma","HPMR","ICELLNET","iTALK","Kirouac2010",
@@ -638,8 +644,10 @@ scoreLR <- function( exp,meta.data,sample,celltype,
   all_lrDB$liana_DB <- paste( 'liana' , all_lrDB$used.DB , sep = '_'  )
   all_lrDB <- rbind(all_lrDB , c( 'CCI' , 'CCI' )  )
   
-  if( length( samples )  >= 3  ){
-    ccc.res.split <- split_vec( 1:length( samples ) , chunk = 3, min_last = 2 )
+  #
+  if(  is.null( chunk.size ) ){ chunk.size = length( samples ) }
+  if( length( samples )  > chunk.size  ){
+    ccc.res.split <- split_vec( 1:length( samples ) , chunk = chunk.size, min_last = 2 )
     #
     ccc.res.split.result <- w.pblapply( 1:length(ccc.res.split), function(chunk){
       #
@@ -652,14 +660,14 @@ scoreLR <- function( exp,meta.data,sample,celltype,
       if ( LR.method == 'CCI'  ){
         if(  is.data.frame( LR.source ) ){ LR.ref <- 'custom' }else{ LR.ref <- all_lrDB$liana_DB[ all_lrDB$used.DB == LR.source ]   }
         ccc.res <- cci_lrscore( exp = sexp  , meta.data = smeta, sample =  sample , celltype =  celltype, LR.ref = LR.ref,
-                                lr.database =lr.database , detect_exp = detect_exp , threads = threads )
+                                lr.database =lr.database , detect_exp = detect_exp , threads = threads , pb = F )
       }else{
         #
         if(  is.data.frame( LR.source ) | LR.source == "CCI"  ){ LR.source <- 'Consensus' }
         LR.ref <- all_lrDB$liana_DB[ all_lrDB$used.DB == LR.source ]
         ccc.res <- liana_lrscore( exp = sexp , meta.data = smeta, sample =  sample , celltype =  celltype,
                                   lr.database = LR.source , LR.species = LR.species,  LR.method = LR.method ,LR.ref = LR.ref,
-                                  min.cell = 0 , min.prob = 0 , threads = threads )
+                                  min.cell = 0 , min.prob = 0 , threads = threads , pb = F )
       }
       #
       return( ccc.res )
@@ -703,7 +711,7 @@ scoreLR <- function( exp,meta.data,sample,celltype,
     if ( LR.method == 'CCI'  ){
       if(  is.data.frame( LR.source ) ){ LR.ref <- 'custom' }else{ LR.ref <- all_lrDB$liana_DB[ all_lrDB$used.DB == LR.source ]   }
       ccc.res <- cci_lrscore( exp = exp , meta.data = meta.data, sample =  sample , celltype =  celltype, LR.ref = LR.ref,
-                              lr.database =lr.database , detect_exp = detect_exp , threads = threads )
+                              lr.database =lr.database , detect_exp = detect_exp , threads = threads , pb = T )
       
     }else{
       #
@@ -711,7 +719,7 @@ scoreLR <- function( exp,meta.data,sample,celltype,
       LR.ref <- all_lrDB$liana_DB[ all_lrDB$used.DB == LR.source ]
       ccc.res <- liana_lrscore( exp = exp , meta.data = meta.data, sample =  sample , celltype =  celltype,
                                 lr.database = LR.source , LR.species = LR.species,  LR.method = LR.method ,LR.ref = LR.ref,
-                                min.cell = 0 , min.prob = 0 , threads = threads )
+                                min.cell = 0 , min.prob = 0 , threads = threads , pb = T )
     }
   }
   
@@ -720,8 +728,8 @@ scoreLR <- function( exp,meta.data,sample,celltype,
   message( '[ Done | ', format(Sys.time(), "%Y-%m-%d %H:%M:%S") , ' ] Total runtime: ', hms::as_hms( as.numeric( run.end - run.start, units = "secs") ) ,'.' )
   #
   return( list(
-    CCC.info = ccc.res$CCC.info,
-    LRscore = ccc.res$LRscore,
+    CCC.info = data.frame( ccc.res$CCC.info ),
+    LRscore = data.frame( ccc.res$LRscore ),
     parameters = list(
       exp = exp ,meta.data = meta.data ,sample = sample,celltype = celltype,
       LR.species = LR.species, LR.source =  ccc.res$LR.ref, LR.method = LR.method,
@@ -730,5 +738,7 @@ scoreLR <- function( exp,meta.data,sample,celltype,
     )
   ) )
 }
+
+
 
 

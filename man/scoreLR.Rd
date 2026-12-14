@@ -12,11 +12,12 @@ scoreLR(
   LR.species = "human",
   LR.source = "Consensus",
   LR.method = "CCI",
-  min.cell = 4,
+  min.cell = 10,
   min.exp = 0.1,
   min.prob = 0.3,
   metacell.min.cells = 20,
   metacell.max.cells = 100,
+  chunk.size = NULL,
   threads = NULL
 )
 }
@@ -52,6 +53,8 @@ For mouse, only the CCI and MouseConsensus options are available.
 \item{metacell.min.cells}{Minimum number of cells required for metacell construction. Clusters containing fewer cells than this threshold will not undergo metacell construction and will retain their original values.}
 
 \item{metacell.max.cells}{Maximum number of cells allowed in the largest cluster after metacell construction.}
+
+\item{chunk.size}{Chunking strategy. Samples are submitted in chunks to avoid out-of-memory errors. An integer specifies the number of samples per chunk. If set to \code{NULL} (default), chunking is disabled.}
 
 \item{threads}{Number of cores used for parallel computation. By default, the maximum computing resources are used.}
 }
