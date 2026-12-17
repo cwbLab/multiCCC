@@ -169,6 +169,8 @@ Number of cell types: 10
 |cellphoneDB       |            128.108167|              4900.435|
 
 
+
+Performance evaluation:
 <p align="center">
   <img width="800"  src="https://github.com/cwbLab/multiCCC/blob/main/data/test_evaluation.png">
 </p>
