@@ -148,10 +148,6 @@ Number of cell types: 10
 |iTALK             |              9.259400|              41.79258|
 |cellphoneDB       |             54.308617|              41.83945|
 
-<p align="center">
-  <img width="200"  src="https://github.com/cwbLab/multiCCC/blob/main/data/test_method.dataset1.png">
-</p>
-
 
 (2) Dataset 2
 
@@ -161,9 +157,20 @@ Number of samples: 64
 
 Number of cell types: 10
 
+|Method            | Mean Runtime (Minute)| Mean Peak Memory (MB)|
+|:-----------------|---------------------:|---------------------:|
+|CCI               |              9.062533|              4900.904|
+|cellchat          |              9.521667|              4901.298|
+|iTALK             |             15.304667|              4896.283|
+|NATMI             |             15.463767|              4899.215|
+|connectome        |             15.465867|              4890.901|
+|CytoTalk          |             16.612100|              4900.811|
+|SingleCellSignalR |             23.226000|              4899.579|
+|cellphoneDB       |            128.108167|              4900.435|
+
 
 <p align="center">
-  <img width="200"  src="https://github.com/cwbLab/multiCCC/blob/main/data/test_method.dataset2.png">
+  <img width="800"  src="https://github.com/cwbLab/multiCCC/blob/main/data/test_evaluation.png">
 </p>
 
 

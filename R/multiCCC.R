@@ -454,7 +454,7 @@ multiCCC <- function( data , binary.params = NULL ,  anova.column = NULL,
   
   ###
   run.end = Sys.time()
-  message( '[ ', format(Sys.time(), "%Y-%m-%d %H:%M:%S") , ' ] ','Done. Total runtime: ', hms::as_hms( as.numeric( run.end - run.start, units = "secs") ) ,'.' )
+  message( '[ ', format(Sys.time(), "%Y-%m-%d %H:%M:%S") , ' ] ','Done.' )
   return(  oplist )
 }
 

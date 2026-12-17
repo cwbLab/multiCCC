@@ -725,7 +725,7 @@ scoreLR <- function( exp,meta.data,sample,celltype,
   
   ###output
   run.end = Sys.time()
-  message( '[ Done | ', format(Sys.time(), "%Y-%m-%d %H:%M:%S") , ' ] Total runtime: ', hms::as_hms( as.numeric( run.end - run.start, units = "secs") ) ,'.' )
+  message( ">>> Done." )
   #
   return( list(
     CCC.info = data.frame( ccc.res$CCC.info ),

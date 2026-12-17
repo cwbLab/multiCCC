@@ -151,7 +151,7 @@ filterCCC <- function( data , ligand.filter = 'logFC > 0.3 & padj < 0.05' , rece
   run.start = Sys.time()
   result <- filter_ccc( ccc.res = data , ligand.method = ligand.filter , receptor.method = receptor.filter )
   run.end = Sys.time()
-  message( '[ ', format(Sys.time(), "%Y-%m-%d %H:%M:%S") , ' ] ','Done. Total runtime: ', hms::as_hms( as.numeric( run.end - run.start, units = "secs") ) ,'.' )
+  message( '[ ', format(Sys.time(), "%Y-%m-%d %H:%M:%S") , ' ] ','Done.' )
   #
   return( result )
 }
